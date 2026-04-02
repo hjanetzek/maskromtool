@@ -107,6 +107,11 @@ public:
      * hogging the rendering thread.
      */
     enum {STATE_IDLE, STATE_CLEARING, STATE_MARKING} state=STATE_IDLE;
+
+    //Bit display modes for the visualization layer.
+    enum BitDisplayMode {BITMODE_NORMAL, BITMODE_TRANSPARENT, BITMODE_CERTAINTY};
+    BitDisplayMode bitDisplayMode=BITMODE_NORMAL;
+    void cycleBitDisplayMode();  //Cycles through display modes.
     bool dragging=false; //Only mark visible bits when true.
 
     //Marks all of the bit positions, but not their connections.
@@ -317,6 +322,7 @@ private slots:
     void on_actionAsciiDamage_triggered();
     void on_exportAsciiDamage_triggered();
     void on_exportDamageBytes_triggered();
+    void on_actionBitDisplayMode_triggered();
     void on_exportCertaintyBytes_triggered();
     void on_exportBitCertainty_triggered();
 

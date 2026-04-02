@@ -118,6 +118,7 @@
     <addaction name="actionPhotograph"/>
     <addaction name="actionRowsColumns"/>
     <addaction name="actionBits"/>
+    <addaction name="actionBitDisplayMode"/>
     <addaction name="actionCrosshair"/>
     <addaction name="actionViolations"/>
    </widget>
@@ -556,6 +557,11 @@
   <action name="exportBitCertainty">
    <property name="text">
     <string>Bit Certainty</string>
+   </property>
+  </action>
+  <action name="actionBitDisplayMode">
+   <property name="text">
+    <string>Cycle Bit Display (Normal/Transparent/Certainty)</string>
    </property>
   </action>
  </widget>

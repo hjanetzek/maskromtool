@@ -3,6 +3,7 @@
 #include "romlineitem.h"
 
 #include <QBrush>
+#include <QPen>
 #include <QDebug>
 
 RomBitItem::RomBitItem(MaskRomTool *mrt, QPointF pos,
@@ -67,9 +68,54 @@ QRgb RomBitItem::bitvalue_raw(MaskRomTool *mrt, QImage &bg){
 }
 
 void RomBitItem::setBrush(){
-    static QBrush truebrush(Qt::GlobalColor::red, Qt::SolidPattern);
-    static QBrush falsebrush(Qt::GlobalColor::blue, Qt::SolidPattern);
-    QGraphicsRectItem::setBrush(value?truebrush:falsebrush);
+    if(!mrt){
+        //Fallback when no MRT reference.
+        static QBrush truebrush(Qt::GlobalColor::red, Qt::SolidPattern);
+        static QBrush falsebrush(Qt::GlobalColor::blue, Qt::SolidPattern);
+        QGraphicsRectItem::setBrush(value?truebrush:falsebrush);
+        return;
+    }
+
+    switch(mrt->bitDisplayMode){
+    case MaskRomTool::BITMODE_TRANSPARENT: {
+        static QBrush truebrush(QColor(255, 0, 0, 100), Qt::SolidPattern);
+        static QBrush falsebrush(QColor(0, 0, 255, 100), Qt::SolidPattern);
+        QGraphicsRectItem::setBrush(value?truebrush:falsebrush);
+        setPen(Qt::NoPen);
+        break;
+    }
+    case MaskRomTool::BITMODE_CERTAINTY: {
+        //Heatmap: green=certain, yellow=medium, red=uncertain.
+        //Alpha scales with certainty (more opaque when uncertain).
+        int c=certainty;
+        int r, g, b, a;
+        if(c<=10){         //Very uncertain: bright red.
+            r=255; g=0; b=0;
+            a=200;
+        }else if(c<=20){   //Uncertain: orange-red.
+            float t=(c-10)/10.0f;
+            r=255; g=(int)(165*t); b=0;
+            a=180-(int)(40*t);
+        }else if(c<=40){   //Medium: yellow to green.
+            float t=(c-20)/20.0f;
+            r=255-(int)(255*t); g=200+(int)(55*t); b=0;
+            a=140-(int)(60*t);
+        }else{             //Certain: green, mostly transparent.
+            r=0; g=255; b=0;
+            a=80;
+        }
+        QGraphicsRectItem::setBrush(QBrush(QColor(r, g, b, a), Qt::SolidPattern));
+        setPen(Qt::NoPen);
+        break;
+    }
+    default: { //BITMODE_NORMAL
+        static QBrush truebrush(Qt::GlobalColor::red, Qt::SolidPattern);
+        static QBrush falsebrush(Qt::GlobalColor::blue, Qt::SolidPattern);
+        QGraphicsRectItem::setBrush(value?truebrush:falsebrush);
+        setPen(QPen(Qt::black, 0));
+        break;
+    }
+    }
 }
 
 bool RomBitItem::bitvalue_sample(MaskRomTool *mrt, QImage &bg,

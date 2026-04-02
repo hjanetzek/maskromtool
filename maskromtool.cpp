@@ -607,6 +607,32 @@ void MaskRomTool::on_actionCrosshair_triggered(){
     scene->setCrosshairVisible(ui->actionCrosshair->isChecked());
 }
 
+//Cycles between Normal and Certainty display modes.
+//Transparency is an independent toggle applied on top.
+void MaskRomTool::cycleBitDisplayMode(){
+    if(bitDisplayMode==BITMODE_NORMAL || bitDisplayMode==BITMODE_TRANSPARENT)
+        bitDisplayMode=bitTransparent ? BITMODE_CERTAINTY_TRANSPARENT : BITMODE_CERTAINTY;
+    else
+        bitDisplayMode=bitTransparent ? BITMODE_TRANSPARENT : BITMODE_NORMAL;
+    remarkBits();
+}
+
+//Toggles transparency on or off for the current display mode.
+void MaskRomTool::toggleBitTransparency(){
+    bitTransparent=!bitTransparent;
+    switch(bitDisplayMode){
+    case BITMODE_NORMAL:                bitDisplayMode=BITMODE_TRANSPARENT;              break;
+    case BITMODE_TRANSPARENT:           bitDisplayMode=BITMODE_NORMAL;                   break;
+    case BITMODE_CERTAINTY:             bitDisplayMode=BITMODE_CERTAINTY_TRANSPARENT;    break;
+    case BITMODE_CERTAINTY_TRANSPARENT: bitDisplayMode=BITMODE_CERTAINTY;                break;
+    }
+    remarkBits();
+}
+
+void MaskRomTool::on_actionBitDisplayMode_triggered(){
+    cycleBitDisplayMode();
+}
+
 
 void MaskRomTool::setLinesVisible(bool b){
     linesVisible=b;
@@ -750,6 +776,13 @@ void MaskRomTool::keyPressEvent(QKeyEvent *event){
             on_actionCrosshair_triggered();
         }
 
+        break;
+    case Qt::Key_B:
+        if(!shift && !ctrl && !alt){ //Cycle bit display mode
+            cycleBitDisplayMode();
+            QString modes[]={ "Normal", "Transparent", "Certainty Heatmap" };
+            statusBar()->showMessage(tr("Bit display: %1").arg(modes[bitDisplayMode]));
+        }
         break;
     case Qt::Key_F:
         if(shift && !ctrl && !alt){ //Force a Bit
