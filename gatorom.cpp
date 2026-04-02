@@ -318,6 +318,8 @@ QByteArray GatoROM::decode(){
     //Zero bytes on failure.  decoder->decode() should overwrite these.
     decoded=QByteArray();
     decodedDamage=QByteArray();
+    decodedCertainty=QByteArray();
+    decodedBitCertainty=QByteArray();
 
     //If there's a decoder, return the results.
     if(decoder){
@@ -330,7 +332,37 @@ QByteArray GatoROM::decode(){
     //Hard error for the damage and data not to be the same length.
     assert(decoded.length()==decodedDamage.length());
 
+    //Build per-bit certainty from the decoded output bits.
+    buildBitCertainty();
+
     return decoded;
+}
+
+//Builds decodedBitCertainty from output bits after decode().
+//Each ROM byte gets 8 certainty values (bit 0 first).
+void GatoROM::buildBitCertainty(){
+    if(decoded.isEmpty()) return;
+
+    int rom_size=decoded.length();
+    //Initialize all to 255 (max certainty).
+    decodedBitCertainty=QByteArray(rom_size*8, (char)0xFF);
+
+    //Walk all output bits and place their certainty by address and mask.
+    for(unsigned int row=0; row<outputrows; row++){
+        for(unsigned int col=0; col<outputcols; col++){
+            GatoBit *gb=outputbit(row, col);
+            if(!gb || gb->adr==0xFFFFFFFF) continue;
+            if(gb->adr>=(uint32_t)rom_size) continue;
+
+            //Find bit position from mask.
+            for(int bit=0; bit<8; bit++){
+                if(gb->mask==(uint32_t)(1<<bit)){
+                    decodedBitCertainty[gb->adr*8+bit]=(char)(gb->certainty&0xFF);
+                    break;
+                }
+            }
+        }
+    }
 }
 
 GoodASM *GatoROM::goodasm(){

@@ -317,6 +317,8 @@ private slots:
     void on_actionAsciiDamage_triggered();
     void on_exportAsciiDamage_triggered();
     void on_exportDamageBytes_triggered();
+    void on_exportCertaintyBytes_triggered();
+    void on_exportBitCertainty_triggered();
 
     void on_actionBit_Images_triggered();
 

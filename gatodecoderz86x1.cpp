@@ -34,7 +34,7 @@ GatoDecoderZ86x1::GatoDecoderZ86x1(){
          (BIT(val, B0) <<  0))
 
 void GatoDecoderZ86x1::decode(GatoROM *gr){
-    QByteArray ba, bad;  //Data and Damage
+    QByteArray ba, bad, bac;  //Data, Damage, and Certainty
 
     /* In this function, an *i* after the variable
      * indicates the locally transformed version.
@@ -68,6 +68,7 @@ void GatoDecoderZ86x1::decode(GatoROM *gr){
 
         for(int word=0; word<=(gr->outputcols/8)-1; word++){
             uint8_t w=0, wd=0;  //Data and Damage
+            int wc=255;          //Certainty (min across all bits)
             Q_ASSERT(word<sizeof(wordorder));
             for (int bit = 0; bit < 4; bit++) {
                 int wordi=wordorder[word];  //Interleave the bytes.
@@ -82,7 +83,9 @@ void GatoDecoderZ86x1::decode(GatoROM *gr){
                 if(gatobit->getVal())
                     w|=gatobit->mask;
                 if(gatobit->ambiguous)
-                    w|=gatobit->mask;
+                    wd|=gatobit->mask;
+                if(gatobit->certainty<wc)
+                    wc=gatobit->certainty;
             }
             for (int bit = 4; bit < 8; bit++) {
                 int wordi=wordorder[((gr->outputcols/8)-1)-word];  //Interleave the bytes.
@@ -97,10 +100,13 @@ void GatoDecoderZ86x1::decode(GatoROM *gr){
                 if(gatobit->getVal())
                     w|=gatobit->mask;
                 if(gatobit->ambiguous)
-                    w|=gatobit->mask;
+                    wd|=gatobit->mask;
+                if(gatobit->certainty<wc)
+                    wc=gatobit->certainty;
             }
             ba.append(w&0xFF);
             bad.append(wd&0xff);
+            bac.append(wc&0xff);
             adr++;
         }
     }
@@ -108,5 +114,6 @@ void GatoDecoderZ86x1::decode(GatoROM *gr){
     //Update the decoded values.
     gr->decoded=ba;
     gr->decodedDamage=bad;
+    gr->decodedCertainty=bac;
 }
 

@@ -64,6 +64,8 @@
      <addaction name="separator"/>
      <addaction name="exportROMBytes"/>
      <addaction name="exportDamageBytes"/>
+     <addaction name="exportCertaintyBytes"/>
+     <addaction name="exportBitCertainty"/>
      <addaction name="exportSolverSetBytes"/>
     </widget>
     <widget class="QMenu" name="menuImport">
@@ -544,6 +546,16 @@
   <action name="exportDamageBytes">
    <property name="text">
     <string>Damage Bytes</string>
+   </property>
+  </action>
+  <action name="exportCertaintyBytes">
+   <property name="text">
+    <string>Certainty Bytes</string>
+   </property>
+  </action>
+  <action name="exportBitCertainty">
+   <property name="text">
+    <string>Bit Certainty</string>
    </property>
   </action>
  </widget>

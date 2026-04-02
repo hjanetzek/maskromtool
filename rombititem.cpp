@@ -121,6 +121,14 @@ bool RomBitItem::bitvalue_sample(MaskRomTool *mrt, QImage &bg,
             ambiguous |= (!b && B>-ambiguitythreshold);
         }
 
+        //Compute certainty as minimum absolute distance from threshold
+        //across channels that contributed to the decision.
+        int min_dist=255;
+        if(r || !value) { int d=abs(R); if(d<min_dist) min_dist=d; }
+        if(g || !value) { int d=abs(G); if(d<min_dist) min_dist=d; }
+        if(b || !value) { int d=abs(B); if(d<min_dist) min_dist=d; }
+        certainty=min_dist;
+
         //Invert the bit if it's wrong.
         if(mrt->inverted)
             value=!value;
@@ -136,6 +144,10 @@ bool RomBitItem::bitValue(){
 
 bool RomBitItem::bitAmbiguous(){
     return ambiguous;
+}
+
+int RomBitItem::bitCertainty(){
+    return certainty;
 }
 
 //Applies a bit fix.
@@ -159,6 +171,7 @@ void RomBitItem::write(QJsonObject &json){
     json["y"]=pos().y();
     json["value"]=value;
     json["ambiguous"]=ambiguous;
+    json["certainty"]=certainty;
 }
 //Reads the state in from JSON.
 void RomBitItem::read(const QJsonValue &json){

@@ -37,6 +37,8 @@ public:
     bool bitValue();
     //Is this bit too close to its threshold, or suspicious for some other reason?
     bool bitAmbiguous();
+    //How certain is this bit? 0=on threshold, 255=max certainty.
+    int bitCertainty();
 
     //Applies a bit fix.
     void setFix(RomBitFix* fix);
@@ -76,6 +78,7 @@ private:
     bool value=false;     //This is the value.
     bool ambiguous=false; //Do we suspect the value is wrong?
     bool fixed=false;     //Is this bit overridden?
+    int certainty=255;    //Distance from threshold (0=on threshold, 255=max certainty).
     qreal bitSize=10;
 
     void setBrush();  //Adjust the color.

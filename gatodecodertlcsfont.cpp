@@ -17,6 +17,7 @@ GatoDecoderTLCSFont::GatoDecoderTLCSFont(){
 void GatoDecoderTLCSFont::decode(GatoROM *gr){
     QByteArray ba;  //Data
     QByteArray bad; //Damage
+    QByteArray bac; //Certainty
 
 
     /* In this function, an *i* after the variable
@@ -60,6 +61,7 @@ void GatoDecoderTLCSFont::decode(GatoROM *gr){
 
         for(int word=colcount-1; word>=0; word--){
             uint8_t w=0, wd=0; //Data and Damage
+            int wc=255;         //Certainty
             Q_ASSERT(word<sizeof(wordorder));
             int wordi=wordorder[word];  //Interleave the bytes.
             for (int bit = 0; bit < 8; bit++) {
@@ -76,14 +78,18 @@ void GatoDecoderTLCSFont::decode(GatoROM *gr){
                     w|=gatobit->mask;
                 if(gatobit->ambiguous)
                     wd|=gatobit->mask;
+                if(gatobit->certainty<wc)
+                    wc=gatobit->certainty;
             }
             ba.append(w&0xFF);
             bad.append(wd&0xFF);
+            bac.append(wc&0xff);
             adr++;
         }
     }
 
     gr->decoded=ba;
     gr->decodedDamage=bad;
+    gr->decodedCertainty=bac;
 }
 

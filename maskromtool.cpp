@@ -1072,6 +1072,50 @@ void MaskRomTool::on_exportDamageBytes_triggered(){
 }
 
 
+//Exports certainty bytes, one per ROM byte (min certainty across 8 bits).
+void MaskRomTool::on_exportCertaintyBytes_triggered(){
+    GatoROM gato=gatorom();
+
+    if(gato.decoder==0){
+        QMessageBox::warning(this, "Mask ROM Tool",
+                             "Use Edit/Decoding to set a decoder.",
+                             QMessageBox::Ok,
+                             QMessageBox::Ok);
+        return;
+    }
+
+    QString filename = QFileDialog::getSaveFileName(this,tr("Export Certainty"), tr("certainty.bin"));
+    if(!filename.isEmpty()){
+        QFile fout(filename);
+        fout.open(QIODevice::WriteOnly);
+        gato.decode();
+        fout.write(gato.decodedCertainty);
+    }
+}
+
+
+//Exports per-bit certainty, 8 bytes per ROM byte (bit 0 first).
+void MaskRomTool::on_exportBitCertainty_triggered(){
+    GatoROM gato=gatorom();
+
+    if(gato.decoder==0){
+        QMessageBox::warning(this, "Mask ROM Tool",
+                             "Use Edit/Decoding to set a decoder.",
+                             QMessageBox::Ok,
+                             QMessageBox::Ok);
+        return;
+    }
+
+    QString filename = QFileDialog::getSaveFileName(this,tr("Export Bit Certainty"), tr("bit_certainty.bin"));
+    if(!filename.isEmpty()){
+        QFile fout(filename);
+        fout.open(QIODevice::WriteOnly);
+        gato.decode();
+        fout.write(gato.decodedBitCertainty);
+    }
+}
+
+
 //Exports a .png image from the current project.
 void MaskRomTool::on_exportPhotograph_triggered(){
     RomDecoderPhotograph photo;
