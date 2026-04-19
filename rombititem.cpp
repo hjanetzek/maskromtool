@@ -76,17 +76,13 @@ void RomBitItem::setBrush(){
         return;
     }
 
-    switch(mrt->bitDisplayMode){
-    case MaskRomTool::BITMODE_TRANSPARENT: {
-        static QBrush truebrush(QColor(255, 0, 0, 100), Qt::SolidPattern);
-        static QBrush falsebrush(QColor(0, 0, 255, 100), Qt::SolidPattern);
-        QGraphicsRectItem::setBrush(value?truebrush:falsebrush);
-        setPen(Qt::NoPen);
-        break;
-    }
-    case MaskRomTool::BITMODE_CERTAINTY: {
+    bool transparent=(mrt->bitDisplayMode==MaskRomTool::BITMODE_TRANSPARENT
+                   || mrt->bitDisplayMode==MaskRomTool::BITMODE_CERTAINTY_TRANSPARENT);
+    bool heatmap=(mrt->bitDisplayMode==MaskRomTool::BITMODE_CERTAINTY
+               || mrt->bitDisplayMode==MaskRomTool::BITMODE_CERTAINTY_TRANSPARENT);
+
+    if(heatmap){
         //Heatmap: green=certain, yellow=medium, red=uncertain.
-        //Alpha scales with certainty (more opaque when uncertain).
         int c=certainty;
         int r, g, b, a;
         if(c<=10){         //Very uncertain: bright red.
@@ -106,15 +102,16 @@ void RomBitItem::setBrush(){
         }
         QGraphicsRectItem::setBrush(QBrush(QColor(r, g, b, a), Qt::SolidPattern));
         setPen(Qt::NoPen);
-        break;
-    }
-    default: { //BITMODE_NORMAL
+    }else if(transparent){
+        static QBrush truebrush(QColor(255, 0, 0, 100), Qt::SolidPattern);
+        static QBrush falsebrush(QColor(0, 0, 255, 100), Qt::SolidPattern);
+        QGraphicsRectItem::setBrush(value?truebrush:falsebrush);
+        setPen(Qt::NoPen);
+    }else{ //BITMODE_NORMAL
         static QBrush truebrush(Qt::GlobalColor::red, Qt::SolidPattern);
         static QBrush falsebrush(Qt::GlobalColor::blue, Qt::SolidPattern);
         QGraphicsRectItem::setBrush(value?truebrush:falsebrush);
         setPen(QPen(Qt::black, 0));
-        break;
-    }
     }
 }
 

@@ -109,9 +109,11 @@ public:
     enum {STATE_IDLE, STATE_CLEARING, STATE_MARKING} state=STATE_IDLE;
 
     //Bit display modes for the visualization layer.
-    enum BitDisplayMode {BITMODE_NORMAL, BITMODE_TRANSPARENT, BITMODE_CERTAINTY};
+    enum BitDisplayMode {BITMODE_NORMAL, BITMODE_TRANSPARENT, BITMODE_CERTAINTY, BITMODE_CERTAINTY_TRANSPARENT};
     BitDisplayMode bitDisplayMode=BITMODE_NORMAL;
-    void cycleBitDisplayMode();  //Cycles through display modes.
+    bool bitTransparent=false;     //Independent transparency toggle.
+    void cycleBitDisplayMode();    //Cycles between normal and certainty.
+    void toggleBitTransparency();  //Toggles transparency on/off.
     bool dragging=false; //Only mark visible bits when true.
 
     //Marks all of the bit positions, but not their connections.

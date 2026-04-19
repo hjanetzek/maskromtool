@@ -561,7 +561,7 @@
   </action>
   <action name="actionBitDisplayMode">
    <property name="text">
-    <string>Cycle Bit Display (Normal/Transparent/Certainty)</string>
+    <string>Cycle Bit Display [B] / Toggle Transparency [Shift+B]</string>
    </property>
   </action>
  </widget>

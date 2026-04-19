@@ -778,10 +778,13 @@ void MaskRomTool::keyPressEvent(QKeyEvent *event){
 
         break;
     case Qt::Key_B:
-        if(!shift && !ctrl && !alt){ //Cycle bit display mode
+        if(!shift && !ctrl && !alt){ //Cycle bit display mode (normal ↔ certainty)
             cycleBitDisplayMode();
-            QString modes[]={ "Normal", "Transparent", "Certainty Heatmap" };
+            QString modes[]={ "Normal", "Transparent", "Certainty", "Certainty Transparent" };
             statusBar()->showMessage(tr("Bit display: %1").arg(modes[bitDisplayMode]));
+        }else if(shift && !ctrl && !alt){ //Toggle transparency
+            toggleBitTransparency();
+            statusBar()->showMessage(tr("Bit transparency: %1").arg(bitTransparent?"On":"Off"));
         }
         break;
     case Qt::Key_F:
