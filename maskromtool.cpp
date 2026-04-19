@@ -607,6 +607,32 @@ void MaskRomTool::on_actionCrosshair_triggered(){
     scene->setCrosshairVisible(ui->actionCrosshair->isChecked());
 }
 
+//Cycles between Normal and Certainty display modes.
+//Transparency is an independent toggle applied on top.
+void MaskRomTool::cycleBitDisplayMode(){
+    if(bitDisplayMode==BITMODE_NORMAL || bitDisplayMode==BITMODE_TRANSPARENT)
+        bitDisplayMode=bitTransparent ? BITMODE_CERTAINTY_TRANSPARENT : BITMODE_CERTAINTY;
+    else
+        bitDisplayMode=bitTransparent ? BITMODE_TRANSPARENT : BITMODE_NORMAL;
+    remarkBits();
+}
+
+//Toggles transparency on or off for the current display mode.
+void MaskRomTool::toggleBitTransparency(){
+    bitTransparent=!bitTransparent;
+    switch(bitDisplayMode){
+    case BITMODE_NORMAL:                bitDisplayMode=BITMODE_TRANSPARENT;              break;
+    case BITMODE_TRANSPARENT:           bitDisplayMode=BITMODE_NORMAL;                   break;
+    case BITMODE_CERTAINTY:             bitDisplayMode=BITMODE_CERTAINTY_TRANSPARENT;    break;
+    case BITMODE_CERTAINTY_TRANSPARENT: bitDisplayMode=BITMODE_CERTAINTY;                break;
+    }
+    remarkBits();
+}
+
+void MaskRomTool::on_actionBitDisplayMode_triggered(){
+    cycleBitDisplayMode();
+}
+
 
 void MaskRomTool::setLinesVisible(bool b){
     linesVisible=b;
@@ -750,6 +776,16 @@ void MaskRomTool::keyPressEvent(QKeyEvent *event){
             on_actionCrosshair_triggered();
         }
 
+        break;
+    case Qt::Key_B:
+        if(!shift && !ctrl && !alt){ //Cycle bit display mode (normal ↔ certainty)
+            cycleBitDisplayMode();
+            QString modes[]={ "Normal", "Transparent", "Certainty", "Certainty Transparent" };
+            statusBar()->showMessage(tr("Bit display: %1").arg(modes[bitDisplayMode]));
+        }else if(shift && !ctrl && !alt){ //Toggle transparency
+            toggleBitTransparency();
+            statusBar()->showMessage(tr("Bit transparency: %1").arg(bitTransparent?"On":"Off"));
+        }
         break;
     case Qt::Key_F:
         if(shift && !ctrl && !alt){ //Force a Bit
@@ -1068,6 +1104,50 @@ void MaskRomTool::on_exportDamageBytes_triggered(){
         fout.open(QIODevice::WriteOnly);
         gato.decode();
         fout.write(gato.decodedDamage);
+    }
+}
+
+
+//Exports certainty bytes, one per ROM byte (min certainty across 8 bits).
+void MaskRomTool::on_exportCertaintyBytes_triggered(){
+    GatoROM gato=gatorom();
+
+    if(gato.decoder==0){
+        QMessageBox::warning(this, "Mask ROM Tool",
+                             "Use Edit/Decoding to set a decoder.",
+                             QMessageBox::Ok,
+                             QMessageBox::Ok);
+        return;
+    }
+
+    QString filename = QFileDialog::getSaveFileName(this,tr("Export Certainty"), tr("certainty.bin"));
+    if(!filename.isEmpty()){
+        QFile fout(filename);
+        fout.open(QIODevice::WriteOnly);
+        gato.decode();
+        fout.write(gato.decodedCertainty);
+    }
+}
+
+
+//Exports per-bit certainty, 8 bytes per ROM byte (bit 0 first).
+void MaskRomTool::on_exportBitCertainty_triggered(){
+    GatoROM gato=gatorom();
+
+    if(gato.decoder==0){
+        QMessageBox::warning(this, "Mask ROM Tool",
+                             "Use Edit/Decoding to set a decoder.",
+                             QMessageBox::Ok,
+                             QMessageBox::Ok);
+        return;
+    }
+
+    QString filename = QFileDialog::getSaveFileName(this,tr("Export Bit Certainty"), tr("bit_certainty.bin"));
+    if(!filename.isEmpty()){
+        QFile fout(filename);
+        fout.open(QIODevice::WriteOnly);
+        gato.decode();
+        fout.write(gato.decodedBitCertainty);
     }
 }
 

@@ -42,6 +42,7 @@ GatoROM RomDecoderGato::gatorom(MaskRomTool *mrt){
             }
             gb->ptr=bit;
             gb->ambiguous=bit->bitAmbiguous();
+            gb->certainty=bit->bitCertainty();
 
             bit=bit->nexttoright;  //Skip down the row.
             col++;

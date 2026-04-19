@@ -64,6 +64,8 @@
      <addaction name="separator"/>
      <addaction name="exportROMBytes"/>
      <addaction name="exportDamageBytes"/>
+     <addaction name="exportCertaintyBytes"/>
+     <addaction name="exportBitCertainty"/>
      <addaction name="exportSolverSetBytes"/>
     </widget>
     <widget class="QMenu" name="menuImport">
@@ -116,6 +118,7 @@
     <addaction name="actionPhotograph"/>
     <addaction name="actionRowsColumns"/>
     <addaction name="actionBits"/>
+    <addaction name="actionBitDisplayMode"/>
     <addaction name="actionCrosshair"/>
     <addaction name="actionViolations"/>
    </widget>
@@ -544,6 +547,21 @@
   <action name="exportDamageBytes">
    <property name="text">
     <string>Damage Bytes</string>
+   </property>
+  </action>
+  <action name="exportCertaintyBytes">
+   <property name="text">
+    <string>Certainty Bytes</string>
+   </property>
+  </action>
+  <action name="exportBitCertainty">
+   <property name="text">
+    <string>Bit Certainty</string>
+   </property>
+  </action>
+  <action name="actionBitDisplayMode">
+   <property name="text">
+    <string>Cycle Bit Display [B] / Toggle Transparency [Shift+B]</string>
    </property>
   </action>
  </widget>

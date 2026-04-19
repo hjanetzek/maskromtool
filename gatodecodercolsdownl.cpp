@@ -12,7 +12,7 @@ GatoDecoderColsDownL::GatoDecoderColsDownL(){
 
 void GatoDecoderColsDownL::decode(GatoROM *gr){
     uint32_t adr=0;
-    QByteArray ba, bad; //Data and damage.
+    QByteArray ba, bad, bac; //Data, damage, and certainty.
     int wordsize=gr->wordsize;
 
     gr->eval();
@@ -26,6 +26,7 @@ void GatoDecoderColsDownL::decode(GatoROM *gr){
     for(unsigned int word=0; word<(gr->outputcols/wordsize); word++){
         for(unsigned int row=0; row<gr->outputrows; row++){
             uint32_t w=0, wd=0; //Data and damage.
+            int wc=255;          //Certainty (min across all bits).
 
             for(int bit=wordsize-1; bit>=0; bit--){
                 GatoBit *B=gr->outputbit(row,bit*skip+word);
@@ -38,12 +39,15 @@ void GatoDecoderColsDownL::decode(GatoROM *gr){
                     w|=B->mask;
                 if(B->ambiguous)
                     wd|=B->mask;
+                if(B->certainty<wc)
+                    wc=B->certainty;
             }
 
             //This is implicitly little endian.
             for(int bitcount=wordsize; bitcount>0; bitcount-=8){
                 ba.append(w&0xFF);
                 bad.append(wd&0xff);
+                bac.append(wc&0xff);
                 w=w>>8;
                 wd=wd>>8;
 
@@ -55,4 +59,5 @@ void GatoDecoderColsDownL::decode(GatoROM *gr){
     //Apply result.
     gr->decoded=ba;
     gr->decodedDamage=bad;
+    gr->decodedCertainty=bac;
 }

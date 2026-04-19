@@ -38,6 +38,7 @@ public:
     bool inverted=false;     //True if bits are inverted.
     bool ambiguous=false;    //True if bit is damaged.
     bool fixed=false;        //True if bit is forced or damaged.
+    int certainty=255;       //Distance from threshold (0=on threshold, 255=max certainty).
     void* ptr=0;             //Pointer to the bit's object.
     uint32_t adr=0xFFFFFFFF, //Address and mask of the bit.
              mask=0;
@@ -90,6 +91,9 @@ public:
     QByteArray decode();
     QByteArray decoded;       //Output bytes, produced by decode().
     QByteArray decodedDamage; //Output byte of damage, produced by decode().
+    QByteArray decodedCertainty; //Min certainty per byte (0=threshold, 255=max certain).
+    QByteArray decodedBitCertainty; //Per-bit certainty: 8 bytes per ROM byte, bit 0 first.
+    void buildBitCertainty();  //Builds decodedBitCertainty from output bits after decode().
 
     // Disassembly, produced by Unidasm or GoodASM.
     QString dis(bool autocomment=false, bool asbits=false, bool asbytes=true, bool asdamage=false);
